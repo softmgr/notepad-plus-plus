@@ -1814,6 +1814,7 @@ void EditingSubDlg::initScintParam()
 	::SendDlgItemMessage(_hSelf, IDC_CHECK_DISABLEADVANCEDSCROLL, BM_SETCHECK, svp._disableAdvancedScrolling, 0);
 	::SendDlgItemMessage(_hSelf, IDC_CHECK_LINECUTCOPYWITHOUTSELECTION, BM_SETCHECK, svp._lineCopyCutWithoutSelection, 0);
 	::SendDlgItemMessage(_hSelf, IDC_CHECK_DISABLESELECTEDTEXTDRAGDROP, BM_SETCHECK, svp._disableSelectedTextDragDrop, 0);
+	::SendDlgItemMessage(_hSelf, IDC_CHECK_WORDWRAPBYDEFAULT, BM_SETCHECK, svp._doWrapByDefault, 0);
 }
 
 void EditingSubDlg::changeLineHiliteMode(bool enableSlider)
@@ -2091,6 +2092,10 @@ intptr_t CALLBACK EditingSubDlg::run_dlgProc(UINT message, WPARAM wParam, LPARAM
 					::SendMessage(::GetParent(_hParent), NPPM_INTERNAL_DISABLESELECTEDTEXTDRAGDROP, 0, 0);
 					return TRUE;
 				}
+
+				case IDC_CHECK_WORDWRAPBYDEFAULT:
+					svp._doWrapByDefault = isCheckedOrNot(IDC_CHECK_WORDWRAPBYDEFAULT);
+					return TRUE;
 
 				case IDC_CHECK_RIGHTCLICKKEEPSSELECTION:
 					svp._rightClickKeepsSelection = isCheckedOrNot(IDC_CHECK_RIGHTCLICKKEEPSSELECTION);
@@ -7255,11 +7260,8 @@ intptr_t CALLBACK SearchingSubDlg::run_dlgProc(UINT message, WPARAM wParam, LPAR
 			::EnableWindow(::GetDlgItem(_hSelf, IDC_FILLFINDWHAT_THRESHOLD_STATIC), nppGUI._fillFindFieldWithSelected ? TRUE : FALSE);
 			::EnableWindow(::GetDlgItem(_hSelf, IDC_CHECK_FILL_FIND_FIELD_SELECT_CARET), nppGUI._fillFindFieldWithSelected ? TRUE : FALSE);
 
-			::SendDlgItemMessage(_hSelf, IDC_CHECK_CONFIRMREPLOPENDOCS, BM_SETCHECK, nppGUI._confirmReplaceInAllOpenDocs, 0);
-			::SendDlgItemMessage(_hSelf, IDC_CHECK_REPLACEANDSTOP, BM_SETCHECK, nppGUI._replaceStopsWithoutFindingNext, 0);
 			::SendDlgItemMessage(_hSelf, IDC_CHECK_SHOWONCEPERFOUNDLINE, BM_SETCHECK, nppGUI._finderShowOnlyOneEntryPerFoundLine, 0);
 			::SendDlgItemMessage(_hSelf, IDC_CHECK_FIF_IGNOREOPENEDFILES, BM_SETCHECK, nppGUI._fif_ignoreunsavedChangesInOpenedFiles, 0);
-			::SendDlgItemMessage(_hSelf, IDC_CHECK_INCSEARCHBAR_ATTOP, BM_SETCHECK, nppGUI._incrementalSearchBarAtTop, 0);
 			::SetDlgItemInt(_hSelf, IDC_INSELECTION_THRESHOLD_EDIT, nppGUI._inSelectionAutocheckThreshold, 0);
 			::SendDlgItemMessage(_hSelf, IDC_CHECK_FILL_DIR_FIELD_FROM_ACTIVE_DOC, BM_SETCHECK, nppGUI._fillDirFieldFromActiveDoc, 0);
 
@@ -7417,18 +7419,6 @@ intptr_t CALLBACK SearchingSubDlg::run_dlgProc(UINT message, WPARAM wParam, LPAR
 					return TRUE;
 				}
 
-				case IDC_CHECK_CONFIRMREPLOPENDOCS:
-				{
-					nppGUI._confirmReplaceInAllOpenDocs = isCheckedOrNot(IDC_CHECK_CONFIRMREPLOPENDOCS);
-					return TRUE;
-				}
-
-				case IDC_CHECK_REPLACEANDSTOP:
-				{
-					nppGUI._replaceStopsWithoutFindingNext = isCheckedOrNot(IDC_CHECK_REPLACEANDSTOP);
-					return TRUE;
-				}
-
 				case IDC_CHECK_SHOWONCEPERFOUNDLINE:
 				{
 					nppGUI._finderShowOnlyOneEntryPerFoundLine = isCheckedOrNot(IDC_CHECK_SHOWONCEPERFOUNDLINE);
@@ -7438,13 +7428,6 @@ intptr_t CALLBACK SearchingSubDlg::run_dlgProc(UINT message, WPARAM wParam, LPAR
 				case IDC_CHECK_FIF_IGNOREOPENEDFILES:
 				{
 					nppGUI._fif_ignoreunsavedChangesInOpenedFiles = isCheckedOrNot(IDC_CHECK_FIF_IGNOREOPENEDFILES);
-					return TRUE;
-				}
-
-				case IDC_CHECK_INCSEARCHBAR_ATTOP:
-				{
-					nppGUI._incrementalSearchBarAtTop = isCheckedOrNot(IDC_CHECK_INCSEARCHBAR_ATTOP);
-					::SendMessage(::GetParent(_hParent), NPPM_INTERNAL_INCSEARCHBARPOSITION, 0, 0);
 					return TRUE;
 				}
 

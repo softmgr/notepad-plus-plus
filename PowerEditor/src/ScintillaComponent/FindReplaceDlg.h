@@ -450,6 +450,10 @@ public :
 	std::wstring setSearchText();
 	std::wstring setSearchTextWithSettings();
 
+	void updateMatchHighlighting();
+	void updateMatchHighlightingLater() const;
+	void clearMatchHighlighting();
+
 protected :
 	void resizeDialogElements();
 	void setMinHeightAndBordersMetrics() noexcept;
@@ -473,15 +477,19 @@ private:
 	DIALOG_TYPE _currentStatus = DIALOG_TYPE::FIND_DLG;
 
 	ScintillaEditView** _ppEditView = nullptr;
+	ScintillaEditView* _pMatchHighlightView = nullptr; // view of the last updateMatchHighlighting()
 	Finder  *_pFinder = nullptr;
-	std::wstring _findResTitle;
+	wchar_t _findResTitle[MAX_PATH] = { '\0' };
 
 	std::vector<Finder*> _findersOfFinder{};
 
 	HWND _shiftTrickUpTip = nullptr;
 	HWND _2ButtonsTip = nullptr;
+	HWND _confirmDlgTip = nullptr;
+	HWND _replaceAndStopTip = nullptr;
 	HWND _filterTip = nullptr;
 	HWND _dirFromActiveDocTip = nullptr;
+	HWND _hiliteModeTip = nullptr;
 
 	bool _isRTL = false;
 
@@ -507,11 +515,19 @@ private:
 
 	std::map<int, bool> _controlEnableMap;
 
-	std::vector<int> _reduce2hide_find = { IDC_IN_SELECTION_CHECK, IDC_REPLACEINSELECTION, IDC_FINDALL_CURRENTFILE, IDCANCEL };
-	std::vector<int> _reduce2hide_findReplace = { IDC_IN_SELECTION_CHECK, IDC_REPLACEINSELECTION, IDREPLACEALL, IDCANCEL };
-	std::vector<int> _reduce2hide_fif = { IDD_FINDINFILES_FILTERS_STATIC, IDD_FINDINFILES_FILTERS_COMBO, IDCANCEL };
-	std::vector<int> _reduce2hide_fip = { IDD_FINDINFILES_FILTERS_STATIC, IDD_FINDINFILES_FILTERS_COMBO, IDCANCEL };
-	std::vector<int> _reduce2hide_mark = { IDC_MARKLINE_CHECK, IDC_PURGE_CHECK, IDC_IN_SELECTION_CHECK, IDC_REPLACEINSELECTION, IDC_COPY_MARKED_TEXT, IDCANCEL };
+	static constexpr std::array _reduce2hide_match{ IDWHOLEWORD, IDMATCHCASE };
+	static constexpr std::array _reduce2hide_mode{ IDC_MODE_STATIC, IDNORMAL, IDEXTENDED, IDREGEXP, IDREDOTMATCHNL };
+	static constexpr std::array _reduce2hide_transparency{ IDC_TRANSPARENT_CHECK, IDC_TRANSPARENT_GRPBOX, IDC_TRANSPARENT_LOSSFOCUS_RADIO, IDC_TRANSPARENT_ALWAYS_RADIO, IDC_PERCENTAGE_SLIDER };
+	static constexpr std::array _reduce2hide_regex{ IDREDOTMATCHNL, IDC_BACKWARDDIRECTION, IDWHOLEWORD };
+
+	static constexpr std::array _reduce2hide_find{ IDC_BACKWARDDIRECTION, IDWRAP, IDC_IN_SELECTION_CHECK, IDC_REPLACEINSELECTION, IDC_FINDALL_CURRENTFILE, IDC_FINDALL_OPENEDFILES, IDCANCEL };
+	static constexpr std::array _reduce2hide_findReplace{ IDC_BACKWARDDIRECTION, IDWRAP, IDC_IN_SELECTION_CHECK, IDC_REPLACEINSELECTION,
+		IDC_REPLACEANDSTOP, IDREPLACEALL, IDC_REPLACE_OPENEDFILES, IDC_CONFIRMREPLACEOPENDOCS, IDCANCEL };
+	static constexpr std::array _reduce2hide_fif{ IDD_FINDINFILES_FILTERS_STATIC, IDD_FINDINFILES_FILTERS_COMBO, IDC_FIF_FILTER_TIP_STATIC,
+		IDD_FINDINFILES_DIR_STATIC, IDD_FINDINFILES_DIR_COMBO, IDD_FINDINFILES_BROWSE_BUTTON, IDD_FINDINFILES_SETDIRFROMDOC_BUTTON, IDD_FINDINFILES_RECURSIVE_CHECK, IDD_FINDINFILES_INHIDDENDIR_CHECK, IDCANCEL };
+	static constexpr std::array _reduce2hide_fip{ IDD_FINDINFILES_FILTERS_STATIC, IDD_FINDINFILES_FILTERS_COMBO, IDC_FIF_FILTER_TIP_STATIC,
+		IDD_FINDINFILES_PROJECT1_CHECK, IDD_FINDINFILES_PROJECT2_CHECK, IDD_FINDINFILES_PROJECT3_CHECK, IDCANCEL };
+	static constexpr std::array _reduce2hide_mark{ IDC_MARKLINE_CHECK, IDC_PURGE_CHECK, IDC_BACKWARDDIRECTION, IDWRAP, IDC_IN_SELECTION_CHECK, IDC_REPLACEINSELECTION, IDC_COPY_MARKED_TEXT, IDCANCEL };
 
 	ControlInfoTip _maxLenOnSearchTip;
 
@@ -520,7 +536,7 @@ private:
 
 	void enableFindDlgItem(int dlgItemID, bool isEnable = true);
 	void showFindDlgItem(int dlgItemID, bool isShow = true);
-
+	void layoutFindWhatAndHighlight();
 	void enableReplaceFunc(bool isEnable);
 	void enableFindInFilesControls(bool isEnable, bool projectPanels);
 	void enableFindInFilesFunc();
@@ -616,6 +632,7 @@ private :
 
 	intptr_t CALLBACK run_dlgProc(UINT message, WPARAM wParam, LPARAM lParam) override;
 	void markSelectedTextInc(bool enable, FindOption *opt = NULL);
+	bool isCurrentBufSearchChanged();
 };
 
 

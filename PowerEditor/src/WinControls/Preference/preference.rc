@@ -147,6 +147,7 @@ BEGIN
     CONTROL         "Enable scrolling beyond last line",IDC_CHECK_SCROLLBEYONDLASTLINE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,173,103,270,10
     CONTROL         "Disable advanced scrolling feature due to touchpad issue",IDC_CHECK_DISABLEADVANCEDSCROLL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,173,118,270,10
     CONTROL         "Disable selected text drag-and-drop",IDC_CHECK_DISABLESELECTEDTEXTDRAGDROP,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,173,133,270,10
+    CONTROL         "Enable word wrap by default for each document",IDC_CHECK_WORDWRAPBYDEFAULT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,173,148,270,10
 END
 
 IDD_PREFERENCE_SUB_EDITING2 DIALOGEX 115, 10, 460, 205
@@ -446,13 +447,10 @@ BEGIN
     LTEXT           ": Max Characters to Auto-Fill Find Field from Selection",IDC_FILLFINDWHAT_THRESHOLD_STATIC,92,69,260,8
     CONTROL         "Select Word Under Caret when Nothing Selected",IDC_CHECK_FILL_FIND_FIELD_SELECT_CARET,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,52,84,275,10
 
-    CONTROL         "Use Monospaced font in Find dialog (Need to restart Notepad++)",IDC_CHECK_MONOSPACEDFONT_FINDDLG,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,37,106,350,10
-    CONTROL         "Find dialog remains open after search that outputs to results window",IDC_CHECK_FINDDLG_ALWAYS_VISIBLE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,37,121,350,10
-    CONTROL         "Confirm Replace All in All Opened Documents",IDC_CHECK_CONFIRMREPLOPENDOCS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,37,136,350,10
-    CONTROL         "Replace: Don't move to the following occurrence",IDC_CHECK_REPLACEANDSTOP,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,37,151,350,10
-    CONTROL         "Search Result window: show only one entry per found line if possible",IDC_CHECK_SHOWONCEPERFOUNDLINE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,37,166,350,10
-    CONTROL         "Find in Files: Prefer on‑disk file content over open buffers",IDC_CHECK_FIF_IGNOREOPENEDFILES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,37,181,350,10
-    CONTROL         "Incremental Search: show the bar at the top",IDC_CHECK_INCSEARCHBAR_ATTOP,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,37,196,350,8
+    CONTROL         "Use Monospaced font in Find dialog (Need to restart Notepad++)",IDC_CHECK_MONOSPACEDFONT_FINDDLG,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,37,121,350,10
+    CONTROL         "Find dialog remains open after search that outputs to results window",IDC_CHECK_FINDDLG_ALWAYS_VISIBLE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,37,136,350,10
+    CONTROL         "Search Result window: show only one entry per found line if possible",IDC_CHECK_SHOWONCEPERFOUNDLINE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,37,151,350,10
+    CONTROL         "Find in Files: Prefer on‑disk file content over open buffers",IDC_CHECK_FIF_IGNOREOPENEDFILES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,37,166,350,10
 END
 
 IDD_PREFERENCE_SUB_BACKUP DIALOGEX 115, 10, 460, 205

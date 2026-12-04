@@ -314,7 +314,7 @@ void Notepad_plus::command(int id)
 				errorMsg += L"\nCommand: ";
 				errorMsg += buf->getFullPathName();
 				errorMsg += L"\nError Code: ";
-				errorMsg += intToString(retResult);
+				errorMsg += std::to_wstring(retResult);
 				errorMsg += L"\n----------------------------------------------------------";
 				
 				NppDarkMode::darkMessageBoxW(_pPublicInterface->getHSelf(), errorMsg.c_str(), L"ShellExecute - ERROR", MB_ICONINFORMATION | MB_APPLMODAL);
@@ -686,8 +686,11 @@ void Notepad_plus::command(int id)
 							unsigned long *lpLen = (unsigned long *)GlobalLock(hglbLen);
 							if (lpLen != NULL)
 							{
+								SIZE_T actualSize = GlobalSize(hglb);
+								unsigned long safeLen = (*lpLen <= actualSize) ? *lpLen : static_cast<unsigned long>(actualSize);
+
 								_pEditView->execute(SCI_REPLACESEL, 0, reinterpret_cast<LPARAM>(""));
-								_pEditView->execute(SCI_ADDTEXT, *lpLen, reinterpret_cast<LPARAM>(lpchar));
+								_pEditView->execute(SCI_ADDTEXT, safeLen, reinterpret_cast<LPARAM>(lpchar));
 
 								GlobalUnlock(hglbLen);
 							}
@@ -1421,8 +1424,13 @@ void Notepad_plus::command(int id)
 			tciShift.cchTextMax = strSizeMax;
 
 			::SendMessage(_pDocTab->getHSelf(), TCM_GETITEM, currentTabIndex, reinterpret_cast<LPARAM>(&tciMove));
-
 			::SendMessage(_pDocTab->getHSelf(), TCM_GETITEM, newTabIndex, reinterpret_cast<LPARAM>(&tciShift));
+
+			Buffer* chosenBuf = reinterpret_cast<Buffer*>(tciMove.lParam);
+			Buffer* shiftBuf = reinterpret_cast<Buffer*>(tciShift.lParam);
+			if (chosenBuf->isPinned() != shiftBuf->isPinned())
+				return;
+
 			::SendMessage(_pDocTab->getHSelf(), TCM_SETITEM, currentTabIndex, reinterpret_cast<LPARAM>(&tciShift));
 
 			::SendMessage(_pDocTab->getHSelf(), TCM_SETITEM, newTabIndex, reinterpret_cast<LPARAM>(&tciMove));
@@ -2718,21 +2726,26 @@ void Notepad_plus::command(int id)
 		case IDM_VIEW_WRAP:
 		{
 			bool isWrapped = !_pEditView->isWrap();
+			// only the current document (in both views if it is cloned)
+			Buffer* buf = _pEditView->getCurrentBuffer();
+			buf->setWordWrap(isWrapped);
+
 			// ViewMoveAtWrappingDisableFix: Disable wrapping messes up visible lines. Therefore save view position before in IDM_VIEW_WRAP and restore after SCN_PAINTED, as Scintilla-Doc. says
-			if (!isWrapped)
+			std::vector<ScintillaEditView*> pViews{ &_mainEditView, &_subEditView };
+			for (auto pView : pViews)
 			{
-				_mainEditView.saveCurrentPos();
-				_mainEditView.setWrapRestoreNeeded(true);
-				_subEditView.saveCurrentPos();
-				_subEditView.setWrapRestoreNeeded(true);
+				if (pView->getCurrentBuffer() != buf)
+					continue;
+
+				if (!isWrapped)
+				{
+					pView->saveCurrentPos();
+					pView->setWrapRestoreNeeded(true);
+				}
+				pView->wrap(isWrapped);
 			}
-			_mainEditView.wrap(isWrapped);
-			_subEditView.wrap(isWrapped);
 			_toolBar.setCheck(IDM_VIEW_WRAP, isWrapped);
 			checkMenuItem(IDM_VIEW_WRAP, isWrapped);
-
-			ScintillaViewParams & svp1 = (ScintillaViewParams &)(NppParameters::getInstance()).getSVP();
-			svp1._doWrap = isWrapped;
 
 			if (_pDocMap)
 			{
@@ -4377,14 +4390,16 @@ void Notepad_plus::command(int id)
 
 				if ((id >= ID_MACRO) && (id < ID_MACRO_LIMIT))
 				{
-					int i = id - ID_MACRO;
+					size_t i = id - ID_MACRO;
 					vector<MacroShortcut>& theMacros = nppParams.getMacroList();
+					if (i >= theMacros.size()) return;
 					macroPlayback(theMacros[i].getMacro());
 				}
 				else if ((id >= ID_USER_CMD) && (id < ID_USER_CMD_LIMIT))
 				{
-					int i = id - ID_USER_CMD;
+					size_t i = id - ID_USER_CMD;
 					const vector<UserCommand>& theUserCommands = nppParams.getUserCommandList();
+					if (i >= theUserCommands.size()) return;
 					UserCommand ucmd = theUserCommands[i];
 
 					Command cmd(string2wstring(ucmd.getCmd(), CP_UTF8));
